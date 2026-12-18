@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>احسب سعر تأمين سيارتك | Mohamad Androon</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --blue: #2f80ed; --blue-l: #7ab8ff; --blue-d: #1d5fc9; --bg: #181c22; --bd: #2a2f38; --mut: #b7bcc4; --err: #ff6b6b; }
+  * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #1c2128 0%, #0b0d10 60%, #050607 100%);
+    color: #f2f2f2;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 22px 16px 40px;
+  }
+  .wrap { width: 100%; max-width: 460px; }
+
+  .back { display: inline-block; color: var(--blue-l); text-decoration: none; font-size: 14px; margin-bottom: 14px; }
+  h1 { font-size: 21px; font-weight: 900; margin: 0 0 6px; text-align: center; color: #fff; }
+  .sub { color: var(--mut); font-size: 14px; text-align: center; margin: 0 0 18px; }
+
+  .progress { display: flex; gap: 6px; margin-bottom: 8px; }
+  .progress span { flex: 1; height: 5px; border-radius: 3px; background: #22262d; }
+  .progress span.on { background: linear-gradient(90deg, var(--blue), var(--blue-l)); }
+  .progress-label { font-size: 13px; color: var(--mut); margin-bottom: 16px; }
+
+  .card { background: #12161b; border: 1px solid #22262d; border-radius: 18px; padding: 18px; }
+  .step { display: none; }
+  .step.active { display: block; }
+  .step-title { font-size: 17px; font-weight: 700; margin: 0 0 16px; }
+
+  .field { margin-bottom: 16px; }
+  .lbl { display: block; font-size: 14px; font-weight: 500; margin-bottom: 7px; }
+  .hint { font-size: 12.5px; color: var(--mut); margin-top: 6px; line-height: 1.6; }
+
+  input[type=text], input[type=tel], input[type=date], input[type=number], select {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--bd);
+    background-color: var(--bg);
+    color: #fff;
+    font-size: 16px;
+    color-scheme: dark;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  select {
+    padding-left: 38px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'><path d='M1 1l6 6 6-6' fill='none' stroke='%237ab8ff' stroke-width='2' stroke-linecap='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: left 14px center;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--blue); }
+  .ltr { direction: ltr; text-align: right; }
+
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chips.col { flex-direction: column; }
+  .chip { flex: 1; min-width: 120px; position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span {
+    display: block;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--bd);
+    background: var(--bg);
+    text-align: center;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .chip input:checked + span { border-color: var(--blue); background: rgba(47,128,237,0.16); color: #fff; }
+  .chip input:focus-visible + span { outline: 2px solid var(--blue-l); outline-offset: 2px; }
+
+  .err { display: none; color: var(--err); font-size: 12.5px; margin-top: 6px; }
+  .field.bad .err { display: block; }
+  .field.bad input[type=text], .field.bad input[type=tel], .field.bad input[type=date],
+  .field.bad input[type=number], .field.bad select, .field.bad .chip span { border-color: var(--err); }
+
+  .actions { display: flex; gap: 10px; margin-top: 22px; }
+  .btn {
+    flex: 1;
+    padding: 15px;
+    border-radius: 16px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+    display: block;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: linear-gradient(135deg, var(--blue), var(--blue-d)); }
+  .btn-ghost { background: var(--bg); border: 1px solid var(--bd); flex: 0 0 34%; }
+
+  .thanks { text-align: center; padding: 10px 4px 4px; }
+  .thanks .tick {
+    width: 64px; height: 64px; border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--blue), var(--blue-d));
+  }
+  .thanks h2 { margin: 0 0 10px; font-size: 20px; font-weight: 900; }
+  .thanks p { margin: 0 0 10px; color: var(--mut); font-size: 14.5px; line-height: 1.9; }
+  .thanks .strong { color: #fff; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="https://mohamadandroon.github.io/-/">← الصفحة الرئيسية</a>
+  <h1>احسب سعر تأمين سيارتك</h1>
+  <p class="sub">املأ البيانات وبنرسل لك أفضل عرض خلال 24 ساعة</p>
+
+  <div id="progressBox">
+    <div class="progress" id="progress"></div>
+    <div class="progress-label" id="progressLabel"></div>
+  </div>
+
+  <div class="card">
+
+    <!-- الصفحة 1: بيانات السيارة -->
+    <section class="step active" data-step="1">
+      <h2 class="step-title">بيانات السيارة</h2>
+
+      <div class="field" id="fld-type">
+        <span class="lbl">شو وضع السيارة؟</span>
+        <div class="chips col">
+          <label class="chip"><input type="radio" name="type" value="new"><span>سيارة جديدة، أول مرة أؤمّن عليها</span></label>
+          <label class="chip"><input type="radio" name="type" value="switch"><span>سيارة موجودة وأريد تبديل شركة التأمين</span></label>
+        </div>
+        <div class="err">اختر وضع السيارة</div>
+      </div>
+
+      <div class="field" id="fld-hsn">
+        <label class="lbl" for="hsn">HSN</label>
+        <input type="text" id="hsn" class="ltr" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="مثال: 0603">
+        <div class="hint">تلاقيها بورقة السيارة (Zulassungsbescheinigung Teil I) بالخانة 2.1، وهي 4 خانات</div>
+        <div class="err">HSN لازم تكون 4 خانات (أرقام أو حروف)</div>
+      </div>
+
+      <div class="field" id="fld-tsn">
+        <label class="lbl" for="tsn">TSN</label>
+        <input type="text" id="tsn" class="ltr" maxlength="3" autocomplete="off" autocapitalize="characters" placeholder="مثال: AEX">
+        <div class="hint">بنفس الورقة بالخانة 2.2، وهي 3 خانات</div>
+        <div class="err">TSN لازم تكون 3 خانات (أرقام أو حروف)</div>
+      </div>
+
+      <div class="field" id="fld-reg1">
+        <label class="lbl" for="reg1">تاريخ أول تسجيل للسيارة</label>
+        <input type="date" id="reg1">
+        <div class="err">اختر تاريخ صحيح (مو بالمستقبل)</div>
+      </div>
+
+      <div class="field" id="fld-reg2">
+        <label class="lbl" for="reg2">تاريخ أول تسجيل للسيارة على اسمك الحالي</label>
+        <input type="date" id="reg2">
+        <div class="err">اختر تاريخ صحيح، ولا يكون قبل تاريخ أول تسجيل للسيارة</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-next="1">التالي</button>
+      </div>
+    </section>
+
+    <!-- الصفحة 2: بيانات الشخص المؤمَّن له -->
+    <section class="step" data-step="2">
+      <h2 class="step-title">بيانات الشخص المؤمَّن له</h2>
+
+      <div class="field" id="fld-birth">
+        <label class="lbl" for="birth">تاريخ الميلاد</label>
+        <input type="date" id="birth">
+        <div class="err">اختر تاريخ ميلاد صحيح</div>
+      </div>
+
+      <div class="field" id="fld-license">
+        <label class="lbl" for="license">تاريخ الحصول على شهادة السواقة</label>
+        <input type="date" id="license">
+        <div class="err">اختر تاريخ صحيح، ولا يكون قبل تاريخ الميلاد</div>
+      </div>
+
+      <div class="field" id="fld-marital">
+        <span class="lbl">الحالة الاجتماعية</span>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="marital" value="متزوج"><span>متزوج</span></label>
+          <label class="chip"><input type="radio" name="marital" value="أعزب"><span>أعزب</span></label>
+        </div>
+        <div class="err">اختر الحالة الاجتماعية</div>
+      </div>
+
+      <div class="field" id="fld-wa">
+        <label class="lbl" for="wa">رقم الواتساب</label>
+        <input type="tel" id="wa" class="ltr" inputmode="tel" autocomplete="tel" placeholder="+49 1xx xxxxxxx">
+        <div class="err">اكتب رقم واتساب صحيح مع رمز الدولة</div>
+      </div>
+
+      <div class="field" id="fld-plz">
+        <label class="lbl" for="plz">الرمز البريدي (PLZ)</label>
+        <input type="text" id="plz" class="ltr" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="35037">
+        <div class="err">الرمز البريدي لازم يكون 5 أرقام</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-prev="2">رجوع</button>
+        <button type="button" class="btn btn-primary" id="next2" data-next="2">التالي</button>
+      </div>
+    </section>
+
+    <!-- الصفحة 3: التأمين الحالي (فقط عند تبديل الشركة) -->
+    <section class="step" data-step="3">
+      <h2 class="step-title">التأمين الحالي</h2>
+
+      <div class="field" id="fld-ins">
+        <label class="lbl" for="ins">شركة التأمين الحالية</label>
+        <input type="text" id="ins" autocomplete="off" placeholder="اكتب اسم الشركة">
+        <div class="err">اكتب اسم شركة التأمين الحالية</div>
+      </div>
+
+      <div class="field" id="fld-years">
+        <label class="lbl" for="years">من كم سنة أنت مع نفس الشركة؟</label>
+        <input type="number" id="years" class="ltr" inputmode="numeric" min="0" max="80" placeholder="عدد السنوات">
+        <div class="err">اكتب عدد السنوات (من 0 إلى 80)</div>
+      </div>
+
+      <div class="field" id="fld-sf">
+        <label class="lbl" for="sf">درجة SF-Klasse الحالية</label>
+        <select id="sf"></select>
+        <div class="err">اختر درجة SF-Klasse</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-prev="3">رجوع</button>
+        <button type="button" class="btn btn-primary" data-next="3">إرسال الطلب</button>
+      </div>
+    </section>
+
+    <!-- شكراً -->
+    <section class="step" data-step="4">
+      <div class="thanks">
+        <div class="tick">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </div>
+        <h2>شكراً لك!</h2>
+        <p class="strong">وصلنا طلبك، وخلال 24 ساعة سنرسل لك العرض.</p>
+        <p>لإتمام الإرسال، اضغط «إرسال» داخل واتساب. إذا ما انفتح واتساب تلقائياً، اضغط الزر تحت.</p>
+        <div class="actions">
+          <a class="btn btn-primary" id="waFallback" href="#" target="_blank" rel="noopener">فتح واتساب وإرسال الطلب</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var WA = "4915565150411";
+  var cur = 1;
+
+  // خيارات SF-Klasse
+  var sf = document.getElementById('sf');
+  var opts = ['', 'SF 0', 'SF ½'];
+  for (var i = 1; i <= 35; i++) opts.push('SF ' + i);
+  opts.push('لا أعرف');
+  opts.forEach(function (o) {
+    var el = document.createElement('option');
+    el.value = o;
+    el.textContent = o === '' ? 'اختر…' : o;
+    sf.appendChild(el);
+  });
+
+  function $(id) { return document.getElementById(id); }
+  function val(id) { return $(id).value.trim(); }
+  function isSwitch() {
+    var r = document.querySelector('input[name=type]:checked');
+    return !!r && r.value === 'switch';
+  }
+  function total() { return isSwitch() ? 3 : 2; }
+
+  function renderProgress() {
+    var box = $('progressBox');
+    if (cur > 3) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var t = total();
+    var html = '';
+    for (var i = 1; i <= t; i++) html += '<span class="' + (i <= cur ? 'on' : '') + '"></span>';
+    $('progress').innerHTML = html;
+    $('progressLabel').textContent = 'الخطوة ' + cur + ' من ' + (cur === 1 && !document.querySelector('input[name=type]:checked') ? '2 أو 3' : t);
+  }
+
+  function show(n) {
+    cur = n;
+    document.querySelectorAll('.step').forEach(function (s) {
+      s.classList.toggle('active', Number(s.getAttribute('data-step')) === n);
+    });
+    $('next2').textContent = isSwitch() ? 'التالي' : 'إرسال الطلب';
+    renderProgress();
+    window.scrollTo(0, 0);
+  }
+
+  function clearErrors(step) {
+    step.querySelectorAll('.field').forEach(function (f) { f.classList.remove('bad'); });
+  }
+
+  function todayStr() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function validate(n) {
+    var ok = true;
+    var step = document.querySelector('[data-step="' + n + '"]');
+    clearErrors(step);
+    function fail(fid) { ok = false; $(fid).classList.add('bad'); }
+    var today = todayStr();
+
+    if (n === 1) {
+      if (!document.querySelector('input[name=type]:checked')) fail('fld-type');
+      if (!/^[A-Za-z0-9]{4}$/.test(val('hsn'))) fail('fld-hsn');
+      if (!/^[A-Za-z0-9]{3}$/.test(val('tsn'))) fail('fld-tsn');
+      var r1 = val('reg1'), r2 = val('reg2');
+      if (!r1 || r1 > today) fail('fld-reg1');
+      if (!r2 || r2 > today || (r1 && r2 < r1)) fail('fld-reg2');
+    }
+    if (n === 2) {
+      var b = val('birth'), l = val('license');
+      if (!b || b > today) fail('fld-birth');
+      if (!l || l > today || (b && l < b)) fail('fld-license');
+      if (!document.querySelector('input[name=marital]:checked')) fail('fld-marital');
+      var digits = val('wa').replace(/\D/g, '');
+      if (digits.length < 8 || digits.length > 15) fail('fld-wa');
+      if (!/^\d{5}$/.test(val('plz'))) fail('fld-plz');
+    }
+    if (n === 3) {
+      if (!val('ins')) fail('fld-ins');
+      var y = val('years');
+      if (y === '' || isNaN(y) || Number(y) < 0 || Number(y) > 80) fail('fld-years');
+      if (!val('sf')) fail('fld-sf');
+    }
+    if (!ok) {
+      var firstBad = step.querySelector('.field.bad');
+      if (firstBad) firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return ok;
+  }
+
+  function fmt(d) {
+    var p = d.split('-');
+    return p[2] + '.' + p[1] + '.' + p[0];
+  }
+
+  function send() {
+    var sw = isSwitch();
+    var lines = [
+      'طلب عرض تأمين سيارة',
+      '',
+      'الوضع: ' + (sw ? 'تبديل شركة التأمين' : 'سيارة جديدة، أول تأمين'),
+      'HSN: ' + val('hsn').toUpperCase(),
+      'TSN: ' + val('tsn').toUpperCase(),
+      'أول تسجيل للسيارة: ' + fmt(val('reg1')),
+      'أول تسجيل على اسمي: ' + fmt(val('reg2')),
+      '',
+      'تاريخ الميلاد: ' + fmt(val('birth')),
+      'شهادة السواقة منذ: ' + fmt(val('license')),
+      'الحالة الاجتماعية: ' + document.querySelector('input[name=marital]:checked').value,
+      'واتساب: ' + val('wa'),
+      'PLZ: ' + val('plz')
+    ];
+    if (sw) {
+      lines.push('');
+      lines.push('الشركة الحالية: ' + val('ins'));
+      lines.push('سنوات مع الشركة: ' + val('years'));
+      lines.push('SF-Klasse: ' + val('sf'));
+    }
+    var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(lines.join('\n'));
+    $('waFallback').href = url;
+    show(4);
+    window.open(url, '_blank');
+  }
+
+  document.querySelectorAll('[data-next]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = Number(b.getAttribute('data-next'));
+      if (!validate(n)) return;
+      if (n === 1) show(2);
+      else if (n === 2) { if (isSwitch()) show(3); else send(); }
+      else if (n === 3) send();
+    });
+  });
+  document.querySelectorAll('[data-prev]').forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.getAttribute('data-prev')) - 1); });
+  });
+  document.querySelectorAll('input[name=type]').forEach(function (r) {
+    r.addEventListener('change', function () { $('fld-type').classList.remove('bad'); renderProgress(); });
+  });
+
+  show(1);
+})();
+</script>
+</body>
+</html>
