@@ -164,6 +164,33 @@
   .pill-left { right: 100%; top: 50%; transform: translate(-8px, -50%); }
   .pill-left::after { content: ""; position: absolute; left: 100%; top: 50%; width: 8px; height: 3px; background: var(--c); transform: translateY(-50%); }
   .docwrap { margin-top: 4px; }
+  
+  /* عجلات التاريخ */
+  .dp { position: relative; display: flex; gap: 6px; height: 180px; padding: 0 8px; border-radius: 14px; border: 1px solid var(--bd); background: var(--field); overflow: hidden; }
+  .dp::before { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 40px; transform: translateY(-50%); border-radius: 10px; background: rgba(143,194,255,0.16); border: 1px solid rgba(143,194,255,0.5); pointer-events: none; z-index: 1; }
+  .wheel { height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 70px 0; outline: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%); }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel:nth-child(1) { flex: 1; }
+  .wheel:nth-child(2) { flex: 2; }
+  .wheel:nth-child(3) { flex: 1.3; }
+  .wheel:focus-visible { box-shadow: inset 0 0 0 2px var(--blue-l); border-radius: 10px; }
+  .wheel .it { height: 40px; line-height: 40px; text-align: center; scroll-snap-align: center; font-size: 16px; color: rgba(255,255,255,0.55); cursor: pointer; user-select: none; -webkit-user-select: none; white-space: nowrap; }
+  .wheel .it.ph { font-size: 13.5px; }
+  .wheel .it.sel { color: #fff; font-weight: 700; font-size: 17px; }
+  .dp-out { margin-top: 8px; font-size: 14px; color: var(--mut); min-height: 22px; }
+  .dp-out.ok { color: #fff; font-weight: 700; }
+  .dp-out.warn { color: var(--err); }
+  .field.bad .dp { border-color: var(--err); }
+  .dp-box { display: flex; align-items: center; min-height: 50px; border-radius: 14px; border: 1px solid var(--bd); background: var(--field); overflow: hidden; }
+  .dp-box:focus-within, .dp-box.open { border-color: var(--blue-l); }
+  .dp-box.warn, .field.bad .dp-box { border-color: var(--err); }
+  .dp-box .dp-text { flex: 1; min-width: 0; min-height: 48px; border: none; background: transparent; padding: 12px 14px; font-size: 16px; color: #fff; direction: ltr; text-align: right; outline: none; border-radius: 0; }
+  .dp-box .dp-text::placeholder { color: rgba(255,255,255,0.5); }
+  .dp-toggle { flex: none; width: 52px; height: 48px; border: none; border-right: 1px solid var(--bd); background: transparent; color: var(--blue-l); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .dp-toggle[aria-expanded=true] { background: rgba(143,194,255,0.18); color: #fff; }
+  .dp-panel { display: none; margin-top: 8px; }
+  .dp-panel.open { display: block; }
+  .dp-done { display: block; width: 100%; margin-top: 10px; padding: 12px; border-radius: 14px; border: none; background: linear-gradient(135deg, var(--blue), var(--blue-d)); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
   .dot { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -1px; margin-left: 8px; }
 </style>
 </head>
@@ -256,7 +283,8 @@
           <label class="lbl" for="reg1">تاريخ أول تسجيل للسيارة</label>
           <button type="button" class="info" data-info="reg1" aria-label="وين ألاقي هالتاريخ؟">i</button>
         </div>
-        <input type="date" id="reg1">
+        <div class="dp" data-for="reg1" data-back="40" data-fwd="0"></div>
+        <input type="hidden" id="reg1">
         <div class="err">اختر تاريخ صحيح (مو بالمستقبل)</div>
       </div>
 
@@ -265,7 +293,8 @@
           <label class="lbl" for="reg2" id="lblReg2">تاريخ أول تسجيل للسيارة على اسمك الحالي</label>
           <button type="button" class="info" data-info="reg2" aria-label="وين ألاقي هالتاريخ؟">i</button>
         </div>
-        <input type="date" id="reg2">
+        <div class="dp" data-for="reg2" data-back="40" data-fwd="0"></div>
+        <input type="hidden" id="reg2">
         <div class="err">اختر تاريخ صحيح، ولا يكون قبل تاريخ أول تسجيل للسيارة</div>
       </div>
 
@@ -281,13 +310,15 @@
 
       <div class="field" id="fld-birth">
         <label class="lbl" for="birth">تاريخ الميلاد</label>
-        <input type="date" id="birth">
+        <div class="dp" data-for="birth" data-back="90" data-fwd="16"></div>
+        <input type="hidden" id="birth">
         <div class="err">اختر تاريخ ميلاد صحيح</div>
       </div>
 
       <div class="field" id="fld-license">
         <label class="lbl" for="license">تاريخ الحصول على شهادة السواقة</label>
-        <input type="date" id="license">
+        <div class="dp" data-for="license" data-back="70" data-fwd="0"></div>
+        <input type="hidden" id="license">
         <div class="err">اختر تاريخ صحيح، ولا يكون قبل تاريخ الميلاد</div>
       </div>
 
@@ -480,6 +511,7 @@
     });
     renderProgress();
     window.scrollTo(0, 0);
+    setTimeout(syncPickers, 0);
   }
 
   function clearErrors(step) {
@@ -628,6 +660,211 @@
   $('modalX').addEventListener('click', closeModal);
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  // ===== عجلات التاريخ (يوم / شهر / سنة) =====
+  var ITEM_H = 40;
+  var MONTH_NAMES = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+  var pickers = [];
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function formatTyping(raw, deleting) {
+    var v = raw.replace(/[\/\-,\s]/g, '.').replace(/[^0-9.]/g, '').replace(/\.{2,}/g, '.').replace(/^\./, '');
+    if (v.indexOf('.') === -1) {
+      var dg = v.slice(0, 8);
+      var r = dg.slice(0, 2);
+      if (dg.length > 2) r += '.' + dg.slice(2, 4);
+      if (dg.length > 4) r += '.' + dg.slice(4, 8);
+      if (!deleting && (dg.length === 2 || dg.length === 4)) r += '.';
+      return r;
+    }
+    var p = v.split('.').slice(0, 3);
+    if (p[0].length > 2) { p.splice(1, 0, p[0].slice(2)); p[0] = p[0].slice(0, 2); p = p.slice(0, 3); }
+    if (p[1] && p[1].length > 2) { p[2] = p[1].slice(2) + (p[2] || ''); p[1] = p[1].slice(0, 2); }
+    var lim = [2, 2, 4];
+    p = p.map(function (x, n) { return x.slice(0, lim[n]); });
+    var res = p.join('.');
+    if (!deleting && p.length === 2 && p[1].length === 2) res += '.';
+    return res;
+  }
+
+  function buildPicker(root) {
+    var hidden = $(root.getAttribute('data-for'));
+    var curY = new Date().getFullYear();
+    var maxY = curY - Number(root.getAttribute('data-fwd') || 0);
+    var minY = curY - Number(root.getAttribute('data-back') || 40);
+    var names = { d: 'اليوم', m: 'الشهر', y: 'السنة' };
+    var sets = { d: ['اليوم'], m: ['الشهر'], y: ['السنة'] };
+    var i;
+    for (i = 1; i <= 31; i++) sets.d.push(String(i));
+    for (i = 1; i <= 12; i++) sets.m.push(i + ' · ' + MONTH_NAMES[i - 1]);
+    for (i = maxY; i >= minY; i--) sets.y.push(String(i));
+    var state = { d: 0, m: 0, y: 0 };
+    var typedYear = null;
+    var wheels = {};
+
+    // الحقل: كتابة يدوية + زر الدواليب
+    var box = document.createElement('div');
+    box.className = 'dp-box';
+    var text = document.createElement('input');
+    text.type = 'text';
+    text.className = 'dp-text';
+    text.maxLength = 10;
+    text.setAttribute('inputmode', 'numeric');
+    text.setAttribute('autocomplete', 'off');
+    text.setAttribute('aria-label', 'التاريخ (يوم.شهر.سنة)');
+    text.placeholder = 'مثال: 05.03.2020';
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'dp-toggle';
+    toggle.setAttribute('aria-label', 'اختيار التاريخ بالدواليب');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+    box.appendChild(text);
+    box.appendChild(toggle);
+    var hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = 'اكتب التاريخ بالأرقام، أو اضغط أيقونة التقويم لاختياره بالدواليب';
+    var panel = document.createElement('div');
+    panel.className = 'dp-panel';
+    var out = document.createElement('div');
+    out.className = 'dp-out';
+    out.setAttribute('aria-live', 'polite');
+    var done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'dp-done';
+    done.textContent = 'تم';
+    root.parentNode.insertBefore(box, root);
+    root.parentNode.insertBefore(hint, root);
+    root.parentNode.insertBefore(panel, root);
+    panel.appendChild(root);
+    panel.appendChild(out);
+    panel.appendChild(done);
+
+    function clamp(k, n) { return Math.max(0, Math.min(sets[k].length - 1, n)); }
+    function yearVal() { return state.y ? Number(sets.y[state.y]) : typedYear; }
+    function paint(k) {
+      var kids = wheels[k].children;
+      for (var j = 0; j < kids.length; j++) {
+        kids[j].classList.toggle('sel', j === state[k]);
+        kids[j].setAttribute('aria-selected', j === state[k] ? 'true' : 'false');
+      }
+    }
+    function paintAll() { ['d', 'm', 'y'].forEach(paint); }
+    function commit(writeText) {
+      var dd = state.d, mm = state.m, yy = yearVal();
+      var ok = false, warn = false, msg;
+      if (dd && mm && yy) {
+        var t = new Date(yy, mm - 1, dd);
+        if (t.getFullYear() === yy && t.getMonth() === mm - 1 && t.getDate() === dd) {
+          hidden.value = yy + '-' + pad(mm) + '-' + pad(dd);
+          msg = pad(dd) + '.' + pad(mm) + '.' + yy;
+          ok = true;
+        } else {
+          hidden.value = '';
+          msg = 'هذا التاريخ غير موجود، غيّر اليوم أو الشهر';
+          warn = true;
+        }
+      } else {
+        hidden.value = '';
+        msg = 'دوّر العجلات لاختيار اليوم والشهر والسنة';
+      }
+      out.textContent = msg;
+      out.classList.toggle('ok', ok);
+      out.classList.toggle('warn', warn);
+      box.classList.toggle('warn', warn);
+      if (writeText) text.value = (dd && mm && yy) ? pad(dd) + '.' + pad(mm) + '.' + yy : '';
+      if (ok) { var f = hidden.closest('.field'); if (f) f.classList.remove('bad'); }
+    }
+    function setIdx(k, n) {
+      state[k] = clamp(k, n);
+      if (k === 'y') typedYear = null;
+      paint(k);
+      commit(true);
+    }
+    function goTo(k, n) {
+      n = clamp(k, n);
+      setIdx(k, n);
+      var w = wheels[k];
+      if (typeof w.scrollTo === 'function') {
+        try { w.scrollTo({ top: n * ITEM_H, behavior: 'smooth' }); return; } catch (e) { /* weiter */ }
+      }
+      w.scrollTop = n * ITEM_H;
+    }
+
+    ['d', 'm', 'y'].forEach(function (k) {
+      var w = document.createElement('div');
+      w.className = 'wheel';
+      w.setAttribute('role', 'listbox');
+      w.setAttribute('aria-label', names[k]);
+      w.tabIndex = 0;
+      sets[k].forEach(function (label, idx) {
+        var it = document.createElement('div');
+        it.className = 'it' + (idx === 0 ? ' ph' : '');
+        it.setAttribute('role', 'option');
+        it.textContent = label;
+        it.addEventListener('click', function () { goTo(k, idx); });
+        w.appendChild(it);
+      });
+      var timer = null;
+      w.addEventListener('scroll', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var n = clamp(k, Math.round(w.scrollTop / ITEM_H));
+          if (n !== state[k]) setIdx(k, n);
+        }, 80);
+      });
+      w.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); goTo(k, state[k] + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); goTo(k, state[k] - 1); }
+      });
+      root.appendChild(w);
+      wheels[k] = w;
+    });
+    paintAll();
+
+    function syncWheels() { ['d', 'm', 'y'].forEach(function (k) { wheels[k].scrollTop = state[k] * ITEM_H; }); }
+    function setOpen(on) {
+      panel.classList.toggle('open', on);
+      box.classList.toggle('open', on);
+      toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (!on) return;
+      pickers.forEach(function (p) { if (p.panel !== panel) p.close(); });
+      setTimeout(function () {
+        syncWheels();
+        if (panel.scrollIntoView) { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* egal */ } }
+      }, 0);
+    }
+    toggle.addEventListener('click', function () { setOpen(!panel.classList.contains('open')); });
+    done.addEventListener('click', function () { setOpen(false); toggle.focus(); });
+
+    // كتابة التاريخ يدوياً
+    text.addEventListener('input', function (e) {
+      var deleting = !!(e && e.inputType && e.inputType.indexOf('delete') === 0);
+      var v = formatTyping(text.value, deleting);
+      if (v !== text.value) text.value = v;
+      var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v);
+      var dd = m ? Number(m[1]) : 0, mm = m ? Number(m[2]) : 0, yy = m ? Number(m[3]) : 0;
+      if (m && dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12 && yy >= 1900) {
+        state.d = dd;
+        state.m = mm;
+        var yi = sets.y.indexOf(String(yy));
+        if (yi > 0) { state.y = yi; typedYear = null; } else { state.y = 0; typedYear = yy; }
+      } else {
+        state.d = 0; state.m = 0; state.y = 0; typedYear = null;
+      }
+      paintAll();
+      commit(false);
+      if (panel.classList.contains('open')) syncWheels();
+    });
+    text.addEventListener('blur', function () {
+      if (state.d && state.m && yearVal()) commit(true);
+    });
+
+    commit(false);
+    pickers.push({ panel: panel, close: function () { setOpen(false); }, sync: syncWheels });
+  }
+  function syncPickers() { pickers.forEach(function (p) { p.sync(); }); }
+  document.querySelectorAll('.dp').forEach(buildPicker);
 
   show(1);
 })();
