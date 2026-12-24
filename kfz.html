@@ -192,6 +192,21 @@
   .dp-panel.open { display: block; }
   .dp-done { display: block; width: 100%; margin-top: 10px; padding: 12px; border-radius: 14px; border: none; background: linear-gradient(135deg, var(--blue), var(--blue-d)); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
   .dot { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -1px; margin-left: 8px; }
+
+  /* بطاقة الأسئلة بيضاء لتباين أوضح */
+  .card { --field: #edf4ff; --bd: #8fb2e8; --mut: #47597a; --err: #c62828; --blue-l: #1d5fc9;
+    background: #fff; color: #0b1f4a; border-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card input[type=text], .card input[type=tel], .card input[type=date], .card input[type=number], .card select, .card textarea { color: #0b1f4a; color-scheme: light; }
+  .card input::placeholder, .card textarea::placeholder, .card .dp-box .dp-text::placeholder { color: #7486a8; }
+  .card .dp-box .dp-text { color: #0b1f4a; border: none; background: transparent; }
+  .card .chip input:checked + span { background: #1d5fc9; border-color: #1d5fc9; color: #fff; }
+  .card .btn-ghost { color: #0b1f4a; }
+  .card .wheel .it { color: #6b7c9d; }
+  .card .wheel .it.sel, .card .dp-out.ok, .card .thanks .strong { color: #0b1f4a; }
+  .card .dp-toggle[aria-expanded=true] { background: #1d5fc9; color: #fff; }
+  .card .dp::before { background: rgba(29,95,201,0.12); border-color: #1d5fc9; }
+  .sf-note { display: none; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: #edf4ff; border: 1px solid #8fb2e8; font-size: 13.5px; line-height: 1.8; }
+  .sf-note.show { display: block; }
 </style>
 </head>
 <body>
@@ -345,6 +360,29 @@
 
       <div class="final-slot">
         <div id="finalBlock">
+          <div class="field" id="fld-cover">
+            <span class="lbl">نوع التأمين الجديد المطلوب</span>
+            <div class="chips col">
+              <label class="chip"><input type="radio" name="cover" value="Haftpflicht"><span>Haftpflicht</span></label>
+              <label class="chip"><input type="radio" name="cover" value="Teilkasko"><span>Teilkasko</span></label>
+              <label class="chip"><input type="radio" name="cover" value="Vollkasko"><span>Vollkasko</span></label>
+            </div>
+            <div class="err">اختر نوع التأمين</div>
+          </div>
+          <div class="field" id="fld-start">
+            <label class="lbl" for="start">تاريخ بداية التأمين</label>
+            <div class="dp" data-for="start" data-back="0" data-fwd="-1"></div>
+            <input type="hidden" id="start">
+            <div class="err">اختر تاريخ صحيح، من اليوم وطالع</div>
+          </div>
+          <div class="field" id="fld-cancel" style="display:none">
+            <span class="lbl">هل ألغيت (Kündigung) عقد تأمينك الحالي؟</span>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="cancel" value="نعم، ألغيته"><span>نعم، ألغيته</span></label>
+              <label class="chip"><input type="radio" name="cancel" value="لا، لم ألغه بعد"><span>لا، لسا</span></label>
+            </div>
+            <div class="err">اختر إذا ألغيت العقد أو لا</div>
+          </div>
           <div class="field" id="fld-note">
             <label class="lbl" for="note">شو بدك تخبرنا كمان؟ <span class="opt">(اختياري)</span></label>
             <textarea id="note" rows="4" maxlength="500" placeholder="اكتب أي معلومة أو سؤال بدك ياه…"></textarea>
@@ -382,7 +420,11 @@
       </div>
 
       <div class="field" id="fld-sf">
-        <label class="lbl" for="sf" id="lblSf">درجة SF-Klasse الحالية</label>
+        <div class="lbl-row">
+          <label class="lbl" for="sf" id="lblSf">درجة SF-Klasse الحالية</label>
+          <button type="button" class="info" id="sfInfo" aria-label="كيف أعرف درجة SF-Klasse؟" aria-expanded="false" aria-controls="sfNote">i</button>
+        </div>
+        <p class="sf-note" id="sfNote"></p>
         <select id="sf"></select>
         <div class="err">اختر درجة SF-Klasse</div>
       </div>
@@ -476,6 +518,8 @@
     $('lblSf').textContent = t === 'new_prev' ? 'آخر درجة SF-Klasse عندك' : 'درجة SF-Klasse الحالية';
     $('step4Title').textContent = t === 'new_prev' ? 'التأمين السابق' : 'التأمين الحالي';
     $('fld-years').style.display = t === 'switch' ? 'block' : 'none';
+    $('fld-cancel').style.display = t === 'switch' ? 'block' : 'none';
+    $('sfNote').textContent = 'بتلاقي درجة SF-Klasse مكتوبة بعقد تأمينك ' + (t === 'new_prev' ? 'السابق' : 'الحالي') + ' أو بآخر فاتورة سنوية (Beitragsrechnung). إذا ما لقيتها، اسأل شركة التأمين أو اختر «لا أعرف».';
     $('fld-relation').style.display = other ? 'block' : 'none';
     $('lblReg2').textContent = other
       ? 'تاريخ أول تسجيل للسيارة على اسم صاحبها الحالي'
@@ -559,7 +603,12 @@
       }
       if (!val('sf')) fail('fld-sf');
     }
-    if (n === total() && !$('consent').checked) fail('fld-consent');
+    if (n === total()) {
+      if (!checked('cover')) fail('fld-cover');
+      if (!val('start') || val('start') < today) fail('fld-start');
+      if (checked('type') === 'switch' && !checked('cancel')) fail('fld-cancel');
+      if (!$('consent').checked) fail('fld-consent');
+    }
 
     if (!ok) {
       var firstBad = step.querySelector('.field.bad');
@@ -576,33 +625,37 @@
   function send() {
     var t = checked('type');
     var other = checked('owner') === 'other';
-    var lines = [
-      'طلب عرض تأمين سيارة',
-      '',
+    var lines = ['*طلب عرض تأمين سيارة*'];
+    function section(title, rows) {
+      lines.push('', '━━━━━━━━━━━━━━', '*' + title + '*', '', rows.join('\n\n'));
+    }
+    section('وضع السيارة وصاحبها', [
       'الوضع: ' + TYPE_TXT[t],
-      'السيارة مسجّلة على: ' + (other ? 'شخص آخر (' + val('relation') + ')' : 'اسمي'),
-      '',
+      'السيارة مسجّلة على: ' + (other ? 'شخص آخر (' + val('relation') + ')' : 'اسمي')
+    ]);
+    section('بيانات السيارة', [
       'HSN: ' + val('hsn').toUpperCase(),
       'TSN: ' + val('tsn').toUpperCase(),
       'أول تسجيل للسيارة: ' + fmt(val('reg1')),
-      (other ? 'أول تسجيل على اسم صاحبها: ' : 'أول تسجيل على اسمي: ') + fmt(val('reg2')),
-      '',
+      (other ? 'أول تسجيل على اسم صاحبها: ' : 'أول تسجيل على اسمي: ') + fmt(val('reg2'))
+    ]);
+    section('بيانات الشخص المؤمَّن له', [
       'تاريخ الميلاد: ' + fmt(val('birth')),
       'شهادة السواقة منذ: ' + fmt(val('license')),
       'الحالة الاجتماعية: ' + checked('marital'),
       'واتساب: ' + val('wa'),
       'PLZ: ' + val('plz')
-    ];
+    ]);
     if (hasIns()) {
-      lines.push('');
-      lines.push((t === 'new_prev' ? 'الشركة السابقة: ' : 'الشركة الحالية: ') + val('ins'));
-      if (t === 'switch') lines.push('سنوات مع الشركة: ' + val('years'));
-      lines.push('SF-Klasse: ' + val('sf'));
+      var ins = [(t === 'new_prev' ? 'الشركة السابقة: ' : 'الشركة الحالية: ') + val('ins')];
+      if (t === 'switch') ins.push('سنوات مع الشركة: ' + val('years'));
+      ins.push('SF-Klasse: ' + val('sf'));
+      section(t === 'new_prev' ? 'التأمين السابق' : 'التأمين الحالي', ins);
     }
-    if (val('note')) {
-      lines.push('');
-      lines.push('ملاحظات: ' + val('note'));
-    }
+    var neu = ['نوع التأمين: ' + checked('cover'), 'تاريخ البداية: ' + fmt(val('start'))];
+    if (t === 'switch') neu.push('إلغاء العقد الحالي: ' + checked('cancel'));
+    section('التأمين الجديد', neu);
+    if (val('note')) section('ملاحظات', [val('note')]);
     var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(lines.join('\n'));
     $('waFallback').href = url;
     show(9);
@@ -619,7 +672,7 @@
   document.querySelectorAll('[data-prev]').forEach(function (b) {
     b.addEventListener('click', function () { show(cur - 1); });
   });
-  ['type', 'owner'].forEach(function (name) {
+  ['type', 'owner', 'marital', 'cover', 'cancel'].forEach(function (name) {
     document.querySelectorAll('input[name=' + name + ']').forEach(function (r) {
       r.addEventListener('change', function () {
         $('fld-' + name).classList.remove('bad');
@@ -627,6 +680,11 @@
         renderProgress();
       });
     });
+  });
+
+  $('sfInfo').addEventListener('click', function () {
+    var on = $('sfNote').classList.toggle('show');
+    this.setAttribute('aria-expanded', on ? 'true' : 'false');
   });
 
   // نافذة الشرح
@@ -656,7 +714,7 @@
     $('modal').setAttribute('aria-hidden', 'true');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  document.querySelectorAll('.info').forEach(function (b) { b.addEventListener('click', function () { openModal(b.getAttribute('data-info')); }); });
+  document.querySelectorAll('.info[data-info]').forEach(function (b) { b.addEventListener('click', function () { openModal(b.getAttribute('data-info')); }); });
   $('modalX').addEventListener('click', closeModal);
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
